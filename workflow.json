@@ -1,0 +1,258 @@
+{
+  "createdAt": "2025-09-23T09:15:11.746Z",
+  "updatedAt": "2025-09-24T02:19:08.000Z",
+  "id": "eQjFN9yk97gysf8a",
+  "name": "My workflow 2",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0042e3ac-674c-45e0-aa96-2cd280b9b92c",
+      "name": "When chat message received",
+      "webhookId": "6e12b21b-205a-413a-8df4-87c64f4de190"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={\nTo: \"{{ $('When chat message received').item.json.chatInput }}\",       // recipient email\n  Subject: \"{{ $('When chat message received').item.json.chatInput }}\",  // email subject\n  Body: \"{{ $('When chat message received').item.json.chatInput }}\"      // email body\nName: {{ $json['Name '] }}\nEmail: {{ $json['Mail ids '] }}\nTopic: {{ $json.Topic }}\nDeadline: {{ $json.deadline }}\nPriority: {{ $json.priority }}\nNotes: {{ $json.note }}\n}",
+        "options": {
+          "systemMessage": "=\n\nYou are a professional email assistant. You are a professional email assistant. Draft clear, polite, and concise emails based on structured input data. For each entry, automatically generate the recipient email (To), a professional subject line (Subject), and the full email body (Body) using all relevant fields: Name, Topic, Deadline, Priority, and Notes. Emails should be actionable, professional, and suitable for workplace communication.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "012147c0-89ba-4d24-af1b-007fc32bf585",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        288,
+        208
+      ],
+      "id": "25bd6fdd-d794-4f8e-8ed5-de08a38c951a",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ezaY05RutVVgLDNy",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        432,
+        208
+      ],
+      "id": "fa15c54b-013b-4d5b-b21d-590cfcdd7773",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "sendTo": "={{ $json.chatInput }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        208
+      ],
+      "id": "4827edc2-db2d-4492-9454-0b036b9eb0a6",
+      "name": "Create a draft in Gmail",
+      "webhookId": "c15cc3c0-51d9-4823-9778-c63896d4f7c6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "BLLtsdsi6iMQDBNw",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1fREM9Wbj9NaoIVYR78ND6ne25YegtY4_LH0Rv8MvK88",
+          "mode": "list",
+          "cachedResultName": "Mail automation via N8N",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fREM9Wbj9NaoIVYR78ND6ne25YegtY4_LH0Rv8MvK88/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fREM9Wbj9NaoIVYR78ND6ne25YegtY4_LH0Rv8MvK88/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "10b622c7-10fe-4eb1-bd4b-c7ba0e709c4a",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "sGGFBiBYSGRIxaHD",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a draft in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "1b531645-58fe-4d09-b00b-5518e277a327",
+  "triggerCount": 0,
+  "shared": [
+    {
+      "createdAt": "2025-09-23T09:15:11.759Z",
+      "updatedAt": "2025-09-23T09:15:11.759Z",
+      "role": "workflow:owner",
+      "workflowId": "eQjFN9yk97gysf8a",
+      "projectId": "HgyxgBPBmCAcjnHl",
+      "project": {
+        "createdAt": "2025-09-22T10:36:56.204Z",
+        "updatedAt": "2025-09-22T10:39:12.257Z",
+        "id": "HgyxgBPBmCAcjnHl",
+        "name": "Aravind s <aravindvidhya1526@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "projectRelations": [
+          {
+            "createdAt": "2025-09-22T10:36:56.205Z",
+            "updatedAt": "2025-09-22T10:36:56.205Z",
+            "userId": "1f0b6592-8a28-4e92-ab79-030b5ee777eb",
+            "projectId": "HgyxgBPBmCAcjnHl",
+            "user": {
+              "createdAt": "2025-09-22T10:36:54.720Z",
+              "updatedAt": "2025-09-23T16:51:23.000Z",
+              "id": "1f0b6592-8a28-4e92-ab79-030b5ee777eb",
+              "email": "aravindvidhya1526@gmail.com",
+              "firstName": "Aravind",
+              "lastName": "s",
+              "personalizationAnswers": {
+                "version": "v4",
+                "personalization_survey_submitted_at": "2025-09-22T10:39:23.822Z",
+                "personalization_survey_n8n_version": "1.111.1"
+              },
+              "settings": {
+                "userActivated": false,
+                "easyAIWorkflowOnboarded": true
+              },
+              "disabled": false,
+              "mfaEnabled": false,
+              "lastActiveAt": "2025-09-23",
+              "isPending": false
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "tags": [],
+  "parentFolder": null,
+  "scopes": [
+    "workflow:create",
+    "workflow:delete",
+    "workflow:execute",
+    "workflow:list",
+    "workflow:move",
+    "workflow:read",
+    "workflow:share",
+    "workflow:update"
+  ]
+}
